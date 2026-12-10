@@ -10,12 +10,12 @@
 
 | 항목 | 내용                                        |
 |---|-------------------------------------------|
-| Base URL | `http://localhost:8080`                   |
+| Base URL | `http://localhost:8083`                   |
 | 인증 방식 | JWT (Authorization: Bearer {accessToken}) |
 | Content-Type | `application/json`                        |
 | 날짜 형식 | `yyyy-MM-dd HH:mm:ss`                     |
 | 페이지 요청 | 오프셋: page (0부터), size (기본 20 또는 10)       |
-| Swagger | `http://localhost:8080/swagger-ui.html`   |
+| Swagger | `http://localhost:8083/swagger-ui.html`   |
 
 ### 공통 응답 형식
 
