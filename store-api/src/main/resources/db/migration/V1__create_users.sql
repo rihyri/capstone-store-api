@@ -1,0 +1,16 @@
+CREATE TABLE users
+(
+    id         BIGINT       NOT NULL AUTO_INCREMENT,
+    email      VARCHAR(100) NOT NULL,
+    password   VARCHAR(255) NOT NULL COMMENT 'BCrypt 해시',
+    name       VARCHAR(20)  NOT NULL,
+    phone      VARCHAR(13)  NOT NULL COMMENT '010-0000-0000',
+    role       VARCHAR(20)  NOT NULL DEFAULT 'USER',
+    is_active  TINYINT(1)   NOT NULL DEFAULT 1,
+    created_at DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    CONSTRAINT uk_users_email UNIQUE (email)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
