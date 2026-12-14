@@ -1,0 +1,49 @@
+package com.sparta.store_api.domain.user.service;
+
+import com.sparta.store_api.domain.user.dto.SignupRequest;
+import com.sparta.store_api.domain.user.dto.SignupResponse;
+import com.sparta.store_api.domain.user.entity.User;
+import com.sparta.store_api.domain.user.repository.UserRepository;
+import com.sparta.store_api.global.exception.BusinessException;
+import com.sparta.store_api.global.exception.ErrorCode;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public boolean isEmailAvailable(String email) {
+        return !userRepository.existsByEmail(email);
+    }
+
+    @Transactional
+    public SignupResponse signup(SignupRequest request) {
+
+        if (userRepository.existsByEmail(request.email())) {
+            throw new BusinessException(ErrorCode.DUPLICATE_EMAIL);
+        }
+
+        User user = User.create(
+            request.email(),
+            passwordEncoder.encode(request.password()),
+            request.name(),
+            request.phone()
+        );
+
+        try {
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.DUPLICATE_EMAIL);
+        }
+
+        return SignupResponse.from(user);
+    }
+}
