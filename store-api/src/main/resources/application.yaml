@@ -2,6 +2,9 @@ server:
   port: 8083
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
+
   application:
     name: store-api
 
@@ -33,3 +36,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
   default-produces-media-type: application/json
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-validity: 30m
+  refresh-token-validity: 14d
