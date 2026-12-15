@@ -12,6 +12,7 @@ import com.sparta.store_api.domain.user.entity.Role;
 import com.sparta.store_api.domain.user.service.UserService;
 import com.sparta.store_api.global.exception.BusinessException;
 import com.sparta.store_api.global.exception.ErrorCode;
+import com.sparta.store_api.global.security.JwtProvider;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,9 @@ class UserControllerTest {
 
     @MockitoBean
     UserService userService;
+
+    @MockitoBean
+    JwtProvider jwtProvider;
 
     private static final String VALID_BODY = """
         {"email":"test@dailymall.com","password":"Passw0rd!","passwordConfirm":"Passw0rd!","name":"김르탄","phone":"010-1234-5678"}
