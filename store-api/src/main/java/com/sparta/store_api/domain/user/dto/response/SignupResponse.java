@@ -1,4 +1,4 @@
-package com.sparta.store_api.domain.user.dto;
+package com.sparta.store_api.domain.user.dto.response;
 
 import com.sparta.store_api.domain.user.entity.Role;
 import com.sparta.store_api.domain.user.entity.User;

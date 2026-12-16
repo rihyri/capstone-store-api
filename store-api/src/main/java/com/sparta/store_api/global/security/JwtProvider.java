@@ -98,4 +98,8 @@ public class JwtProvider {
     private Date expiresAt(Duration validity) {
         return new Date(System.currentTimeMillis() + validity.toMillis());
     }
+
+    public Duration getAccessTokenValidity() {
+        return properties.accessTokenValidity();
+    }
 }

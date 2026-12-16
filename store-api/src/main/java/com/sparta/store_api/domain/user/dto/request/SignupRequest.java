@@ -1,4 +1,4 @@
-package com.sparta.store_api.domain.user.dto;
+package com.sparta.store_api.domain.user.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.AssertTrue;

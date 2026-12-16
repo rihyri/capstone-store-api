@@ -1,7 +1,7 @@
 package com.sparta.store_api.domain.user.service;
 
-import com.sparta.store_api.domain.user.dto.SignupRequest;
-import com.sparta.store_api.domain.user.dto.SignupResponse;
+import com.sparta.store_api.domain.user.dto.request.SignupRequest;
+import com.sparta.store_api.domain.user.dto.response.SignupResponse;
 import com.sparta.store_api.domain.user.entity.User;
 import com.sparta.store_api.domain.user.repository.UserRepository;
 import com.sparta.store_api.global.exception.BusinessException;

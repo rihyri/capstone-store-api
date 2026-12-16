@@ -1,8 +1,8 @@
 package com.sparta.store_api.domain.user.controller;
 
-import com.sparta.store_api.domain.user.dto.EmailCheckResponse;
-import com.sparta.store_api.domain.user.dto.SignupRequest;
-import com.sparta.store_api.domain.user.dto.SignupResponse;
+import com.sparta.store_api.domain.user.dto.response.EmailCheckResponse;
+import com.sparta.store_api.domain.user.dto.request.SignupRequest;
+import com.sparta.store_api.domain.user.dto.response.SignupResponse;
 import com.sparta.store_api.domain.user.service.UserService;
 import com.sparta.store_api.global.response.ApiResponse;
 import jakarta.validation.Valid;

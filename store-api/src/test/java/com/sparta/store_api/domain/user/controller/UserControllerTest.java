@@ -5,9 +5,8 @@ import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.junit.jupiter.api.Assertions.*;
 
-import com.sparta.store_api.domain.user.dto.SignupResponse;
+import com.sparta.store_api.domain.user.dto.response.SignupResponse;
 import com.sparta.store_api.domain.user.entity.Role;
 import com.sparta.store_api.domain.user.service.UserService;
 import com.sparta.store_api.global.exception.BusinessException;

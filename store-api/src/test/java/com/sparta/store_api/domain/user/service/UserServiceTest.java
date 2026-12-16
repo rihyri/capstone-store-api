@@ -7,8 +7,8 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.sparta.store_api.domain.user.dto.SignupRequest;
-import com.sparta.store_api.domain.user.dto.SignupResponse;
+import com.sparta.store_api.domain.user.dto.request.SignupRequest;
+import com.sparta.store_api.domain.user.dto.response.SignupResponse;
 import com.sparta.store_api.domain.user.entity.Role;
 import com.sparta.store_api.domain.user.entity.User;
 import com.sparta.store_api.domain.user.repository.UserRepository;
