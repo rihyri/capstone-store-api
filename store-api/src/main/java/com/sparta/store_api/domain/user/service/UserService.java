@@ -1,7 +1,9 @@
 package com.sparta.store_api.domain.user.service;
 
 import com.sparta.store_api.domain.user.dto.request.SignupRequest;
+import com.sparta.store_api.domain.user.dto.response.RoleUpdateResponse;
 import com.sparta.store_api.domain.user.dto.response.SignupResponse;
+import com.sparta.store_api.domain.user.entity.Role;
 import com.sparta.store_api.domain.user.entity.User;
 import com.sparta.store_api.domain.user.repository.UserRepository;
 import com.sparta.store_api.global.exception.BusinessException;
@@ -45,5 +47,19 @@ public class UserService {
         }
 
         return SignupResponse.from(user);
+    }
+
+    @Transactional
+    public RoleUpdateResponse changeRole(Long adminId, Long targetUserId, Role role) {
+
+        if (adminId.equals(targetUserId)) {
+            throw new BusinessException(ErrorCode.CANNOT_CHANGE_OWN_ROLE);
+        }
+
+        User user = userRepository.findById(targetUserId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_USER));
+
+        user.changeRole(role);
+        return RoleUpdateResponse.from(user);
     }
 }
