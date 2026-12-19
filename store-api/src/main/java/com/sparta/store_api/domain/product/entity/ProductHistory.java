@@ -55,6 +55,10 @@ public class ProductHistory extends BaseTimeEntity {
         return of(productId, null, HistoryType.PRICE, ChangeReason.ADMIN_UPDATE, before, after, changedBy);
     }
 
+    public static ProductHistory stock(Long productId, Long skuId, ChangeReason reason, int before, int after, Long changedBy) {
+        return of(productId, skuId, HistoryType.STOCK, reason, before, after, changedBy);
+    }
+
     private static ProductHistory of(Long productId, Long skuId, HistoryType type, ChangeReason reason, int before, int after, Long changedBy) {
         ProductHistory history = new ProductHistory();
         history.productId = productId;
