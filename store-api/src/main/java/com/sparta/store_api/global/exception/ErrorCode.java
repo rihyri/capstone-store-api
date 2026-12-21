@@ -34,7 +34,8 @@ public enum ErrorCode {
     OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 부족합니다."),
     INSUFFICIENT_POINT(HttpStatus.CONFLICT, "포인트 잔액이 부족합니다."),
     CANCEL_NOT_ALLOWED(HttpStatus.CONFLICT, "취소할 수 없는 주문 상태입니다."),
-    COUPON_NOT_APPLICABLE(HttpStatus.BAD_REQUEST, "적용할 수 없는 쿠폰입니다.");
+    COUPON_NOT_APPLICABLE(HttpStatus.BAD_REQUEST, "적용할 수 없는 쿠폰입니다."),
+    INVALID_PRODUCT_OPTION(HttpStatus.BAD_REQUEST, "상품 옵션 형식이 올바르지 않습니다.");
 
     private final HttpStatus status;
     private final String message;
