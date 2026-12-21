@@ -25,7 +25,7 @@ public class AdminRoleTest {
     @Autowired
     MockMvc mockMvc;
 
-    private static final String ADMIN_EMAIL = "admin@gmail.com";
+    private static final String ADMIN_EMAIL = "admin@dailymall.com";
     private static final String ADMIN_PASSWORD = "Admin123!";
     private static final String PASSWORD = "Test123!";
 
