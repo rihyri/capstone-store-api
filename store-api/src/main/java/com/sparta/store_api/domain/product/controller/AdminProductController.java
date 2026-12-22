@@ -11,7 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,5 +34,15 @@ public class AdminProductController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(ApiResponse.success(productService.register(adminId, request)));
+    }
+
+    @Operation(summary = "상품 수정 (옵션 변경 시 option_key로 SKU 동기화)")
+    @PutMapping("/{productId}")
+    public ApiResponse<ProductAdminResponse> update (
+        @AuthenticationPrincipal long adminId,
+        @PathVariable Long productId,
+        @Valid @RequestBody ProductCreateRequest request
+    ) {
+        return ApiResponse.success(productService.update(adminId, productId, request));
     }
 }

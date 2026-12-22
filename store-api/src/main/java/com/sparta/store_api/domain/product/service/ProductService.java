@@ -11,8 +11,14 @@ import com.sparta.store_api.domain.product.option.OptionParser;
 import com.sparta.store_api.domain.product.repository.ProductHistoryRepository;
 import com.sparta.store_api.domain.product.repository.ProductRepository;
 import com.sparta.store_api.domain.product.repository.SkuRepository;
+import com.sparta.store_api.global.exception.BusinessException;
+import com.sparta.store_api.global.exception.ErrorCode;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +35,7 @@ public class ProductService {
     @Transactional
     public ProductAdminResponse register(Long adminId, ProductCreateRequest request) {
 
-        // 1. 저장 전에 옵션부터 검증 → 형식이 틀리면 저장되지 않음
+        // 1. 저장 전에 옵션부터 검증 (형식이 틀리면 저장 X)
         List<OptionCombination> combinations = OptionParser.parse(request.options(), request.stock());
 
         // 2. 상품 저장
@@ -43,20 +49,101 @@ public class ProductService {
             emptyToNull(request.options())
         ));
 
-        // 3. 조합마다 SKU 생성 + 초기화 재고 이력
+        // 3. 조합마다 SKU 생성 + 초기 재고 이력 (0 → n)
         for (OptionCombination combination : combinations) {
-            Sku sku = skuRepository.save(Sku.create(
-                product, combination.optionKey(), combination.optionValues(), combination.stock()
-            ));
-            historyRepository.save(ProductHistory.stock(
-                product.getId(), sku.getId(), ChangeReason.ADMIN_UPDATE, 0, combination.stock(), adminId
-            ));
+            createSku(adminId, product, combination);
         }
 
         return ProductAdminResponse.from(product);
     }
 
-    private Map<String, Object> emptyToNull (Map<String, Object> options) {
+    @Transactional
+    public ProductAdminResponse update(Long adminId, Long productId, ProductCreateRequest request) {
+
+        // 1. 등록과 같이 옵션부터 검증
+        List<OptionCombination> combinations = OptionParser.parse(request.options(), request.stock());
+
+        Product product = productRepository.findById(productId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PRODUCT));
+
+        // 2. 가격: 바뀐 경우에만 PRICE 이력
+        int newPrice = request.price();
+
+        if (product.getPrice() != newPrice) {
+            int beforePrice = product.changePrice(newPrice);
+            historyRepository.save(ProductHistory.price(productId, beforePrice, newPrice, adminId));
+        }
+
+        // 3. 가격 외 기본 정보 (이력 대상 X)
+        product.updateInfo(
+            request.name(),
+            request.category(),
+            request.description(),
+            request.imageUrl(),
+            request.tags(),
+            emptyToNull(request.options())
+        );
+
+        // 4. SKU 동기화
+        syncSkus(adminId, product, combinations);
+
+        return ProductAdminResponse.from(product);
+    }
+
+    /*
+     *  option_key로 기존 SKU와 새 조합을 비교
+     *  없어짐 → 비활성 / 비활성인데 다시 들어옴 → 재활성
+     */
+    private void syncSkus(Long adminId, Product product, List<OptionCombination> combinations) {
+
+        Map<String, Sku> existing = product.getSkus().stream()
+            .collect(Collectors.toMap(Sku::getOptionKey, Function.identity()));
+
+        Set<String> requestedKeys = new HashSet<>();
+
+        for (OptionCombination combination : combinations) {
+            requestedKeys.add(combination.optionKey());
+            Sku sku = existing.get(combination.optionKey());
+
+            if (sku == null) {
+                createSku(adminId, product, combination);
+                continue;
+            }
+
+            if (!sku.isActive()) {
+                sku.activate();
+            }
+
+            int beforeStock = sku.changeStock(combination.stock());
+
+            if (beforeStock != combination.stock()) {
+                recordStock(adminId, sku, beforeStock, combination.stock());
+            }
+        }
+
+        // 새 조합에 없는 활성 SKU → 비활성
+        for (Sku sku : existing.values()) {
+            if (sku.isActive() && !requestedKeys.contains(sku.getOptionKey())) {
+                sku.deactivate();
+            }
+        }
+    }
+
+    private void createSku(Long adminId, Product product, OptionCombination combination) {
+        Sku sku = skuRepository.save(Sku.create(
+            product, combination.optionKey(), combination.optionValues(), combination.stock()
+        ));
+
+        recordStock(adminId, sku, 0, combination.stock());
+    }
+
+    private void recordStock(Long adminId, Sku sku, int before, int after) {
+        historyRepository.save(ProductHistory.stock(
+            sku.getProduct().getId(), sku.getId(), ChangeReason.ADMIN_UPDATE, before, after, adminId
+        ));
+    }
+
+    private Map<String, Object> emptyToNull(Map<String, Object> options) {
         return (options == null || options.isEmpty()) ? null : options;
     }
 }
