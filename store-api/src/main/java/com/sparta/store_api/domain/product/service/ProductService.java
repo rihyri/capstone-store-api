@@ -1,10 +1,13 @@
 package com.sparta.store_api.domain.product.service;
 
 import com.sparta.store_api.domain.product.dto.request.ProductCreateRequest;
+import com.sparta.store_api.domain.product.dto.request.ProductSort;
 import com.sparta.store_api.domain.product.dto.response.ProductAdminResponse;
+import com.sparta.store_api.domain.product.dto.response.ProductSummaryResponse;
 import com.sparta.store_api.domain.product.entity.ChangeReason;
 import com.sparta.store_api.domain.product.entity.Product;
 import com.sparta.store_api.domain.product.entity.ProductHistory;
+import com.sparta.store_api.domain.product.entity.ProductStatus;
 import com.sparta.store_api.domain.product.entity.Sku;
 import com.sparta.store_api.domain.product.option.OptionCombination;
 import com.sparta.store_api.domain.product.option.OptionParser;
@@ -13,6 +16,7 @@ import com.sparta.store_api.domain.product.repository.ProductRepository;
 import com.sparta.store_api.domain.product.repository.SkuRepository;
 import com.sparta.store_api.global.exception.BusinessException;
 import com.sparta.store_api.global.exception.ErrorCode;
+import com.sparta.store_api.global.response.PageResponse;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +24,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +38,8 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final SkuRepository skuRepository;
     private final ProductHistoryRepository historyRepository;
+
+    private static final int PAGE_SIZE = 20;
 
     @Transactional
     public ProductAdminResponse register(Long adminId, ProductCreateRequest request) {
@@ -145,5 +154,19 @@ public class ProductService {
 
     private Map<String, Object> emptyToNull(Map<String, Object> options) {
         return (options == null || options.isEmpty()) ? null : options;
+    }
+
+    /*
+     *  상품 목록: 판매 종료 제외, 카테고리는 선택
+     */
+    public PageResponse<ProductSummaryResponse> getProducts(String category, ProductSort sort, int page) {
+
+        Pageable pageable = PageRequest.of(page, PAGE_SIZE, sort.getSort());
+
+        Page<Product> products = (category == null || category.isBlank())
+            ? productRepository.findByStatusNot(ProductStatus.DISCONTINUED, pageable)
+            : productRepository.findByCategoryAndStatusNot(category, ProductStatus.DISCONTINUED, pageable);
+
+        return PageResponse.from(products.map(ProductSummaryResponse::from));
     }
 }

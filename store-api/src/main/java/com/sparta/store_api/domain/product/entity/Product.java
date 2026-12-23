@@ -121,4 +121,8 @@ public class Product extends BaseTimeEntity {
     public List<Sku> getActiveSkus() {
         return skus.stream().filter(Sku::isActive).toList();
     }
+
+    public void increaseSalesCount(int quantity) {
+        this.salesCount += quantity;
+    }
 }
