@@ -3,6 +3,7 @@ package com.sparta.store_api.domain.product.service;
 import com.sparta.store_api.domain.product.dto.request.ProductCreateRequest;
 import com.sparta.store_api.domain.product.dto.request.ProductSort;
 import com.sparta.store_api.domain.product.dto.response.ProductAdminResponse;
+import com.sparta.store_api.domain.product.dto.response.ProductDetailResponse;
 import com.sparta.store_api.domain.product.dto.response.ProductSummaryResponse;
 import com.sparta.store_api.domain.product.entity.ChangeReason;
 import com.sparta.store_api.domain.product.entity.Product;
@@ -168,5 +169,14 @@ public class ProductService {
             : productRepository.findByCategoryAndStatusNot(category, ProductStatus.DISCONTINUED, pageable);
 
         return PageResponse.from(products.map(ProductSummaryResponse::from));
+    }
+
+    /*
+     *  상품 상세: 판매 종료도 조회 가능, 없는 id만 404
+     */
+    public ProductDetailResponse getProduct(Long productId) {
+        Product product = productRepository.findById(productId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PRODUCT));
+        return ProductDetailResponse.from(product);
     }
 }
