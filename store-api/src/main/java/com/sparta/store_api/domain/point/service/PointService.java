@@ -1,6 +1,6 @@
 package com.sparta.store_api.domain.point.service;
 
-import com.sparta.store_api.domain.point.dto.PointBalanceResponse;
+import com.sparta.store_api.domain.point.dto.response.PointBalanceResponse;
 import com.sparta.store_api.domain.point.entity.LedgerType;
 import com.sparta.store_api.domain.point.entity.PointBalance;
 import com.sparta.store_api.domain.point.entity.PointLedger;

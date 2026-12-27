@@ -1,4 +1,4 @@
-package com.sparta.store_api.domain.point.dto;
+package com.sparta.store_api.domain.point.dto.response;
 
 import com.sparta.store_api.domain.point.entity.LedgerType;
 import com.sparta.store_api.domain.point.entity.PointLedger;
