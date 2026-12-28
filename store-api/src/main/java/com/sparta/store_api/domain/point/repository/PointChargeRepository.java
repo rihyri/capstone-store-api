@@ -1,7 +1,7 @@
 package com.sparta.store_api.domain.point.repository;
 
 import com.sparta.store_api.domain.point.entity.PointCharge;
-import io.lettuce.core.dynamic.annotation.Param;
+import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
