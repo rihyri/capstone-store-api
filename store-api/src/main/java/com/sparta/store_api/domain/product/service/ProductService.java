@@ -179,4 +179,10 @@ public class ProductService {
             .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PRODUCT));
         return ProductDetailResponse.from(product);
     }
+
+    public void validateExists(Long productId) {
+        if (!productRepository.existsById(productId)) {
+            throw new BusinessException(ErrorCode.NOT_FOUND_PRODUCT);
+        }
+    }
 }
