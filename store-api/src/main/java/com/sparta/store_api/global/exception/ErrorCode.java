@@ -37,7 +37,8 @@ public enum ErrorCode {
     COUPON_NOT_APPLICABLE(HttpStatus.BAD_REQUEST, "적용할 수 없는 쿠폰입니다."),
     INVALID_PRODUCT_OPTION(HttpStatus.BAD_REQUEST, "상품 옵션 형식이 올바르지 않습니다."),
     NOT_FOUND_POINT_CHARGE(HttpStatus.NOT_FOUND, "포인트 충전 신청을 찾을 수 없습니다."),
-    ALREADY_PROCESSED_CHARGE(HttpStatus.CONFLICT, "이미 처리된 충전 신청입니다.");
+    ALREADY_PROCESSED_CHARGE(HttpStatus.CONFLICT, "이미 처리된 충전 신청입니다."),
+    INVALID_COUPON_POLICY(HttpStatus.BAD_REQUEST, "쿠폰 정책이 올바르지 않습니다.");
 
     private final HttpStatus status;
     private final String message;
