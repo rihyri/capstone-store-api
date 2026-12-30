@@ -159,4 +159,24 @@ public class Coupon extends BaseTimeEntity{
             throw new BusinessException(ErrorCode.INVALID_COUPON_POLICY, message);
         }
     }
+
+    // 1장 발급 : 발급 가능 여부 확인 → 이 회원에게 적용될 만료 시간 반환
+    LocalDateTime issue (LocalDateTime issuedAt) {
+
+        if (status != CouponStatus.ACTIVE || (endDate != null && !endDate.isAfter(issuedAt))) {
+            throw new BusinessException(ErrorCode.COUPON_NOT_ISSUABLE);
+        }
+
+        if (totalQuantity != null && issuedQuantity >= totalQuantity) {
+            throw new BusinessException(ErrorCode.COUPON_SOLD_OUT);
+        }
+
+        this.issuedQuantity++;
+
+        return (expirationType == ExpirationType.DAYS_FROM_ISSUE) ? issuedAt.plusDays(validDays) : endDate;
+    }
+
+    boolean isBeforeStart(LocalDateTime now) {
+        return startDate != null && now.isBefore(startDate);
+    }
 }

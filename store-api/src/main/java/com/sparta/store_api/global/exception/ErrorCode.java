@@ -38,7 +38,11 @@ public enum ErrorCode {
     INVALID_PRODUCT_OPTION(HttpStatus.BAD_REQUEST, "상품 옵션 형식이 올바르지 않습니다."),
     NOT_FOUND_POINT_CHARGE(HttpStatus.NOT_FOUND, "포인트 충전 신청을 찾을 수 없습니다."),
     ALREADY_PROCESSED_CHARGE(HttpStatus.CONFLICT, "이미 처리된 충전 신청입니다."),
-    INVALID_COUPON_POLICY(HttpStatus.BAD_REQUEST, "쿠폰 정책이 올바르지 않습니다.");
+    INVALID_COUPON_POLICY(HttpStatus.BAD_REQUEST, "쿠폰 정책이 올바르지 않습니다."),
+    NOT_FOUND_COUPON(HttpStatus.NOT_FOUND, "쿠폰을 찾을 수 없습니다."),
+    COUPON_NOT_ISSUABLE(HttpStatus.CONFLICT, "발급이 종료된 쿠폰입니다."),
+    COUPON_SOLD_OUT(HttpStatus.CONFLICT, "쿠폰이 모두 소진되었습니다."),
+    ALREADY_ISSUED_COUPON(HttpStatus.CONFLICT, "이미 발급받은 쿠폰입니다.");
 
     private final HttpStatus status;
     private final String message;
