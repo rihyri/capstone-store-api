@@ -1,6 +1,8 @@
 package com.sparta.store_api.domain.product.entity;
 
 import com.sparta.store_api.global.entity.BaseTimeEntity;
+import com.sparta.store_api.global.exception.BusinessException;
+import com.sparta.store_api.global.exception.ErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -84,5 +86,23 @@ public class Sku extends BaseTimeEntity {
         if (stock < 0) {
             throw new IllegalArgumentException("재고는 0 이상이어야 합니다.");
         }
+    }
+
+    // 주문 차감
+    public int decreaseStock(int quantity) {
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("주문 수량은 0보다 커야 합니다.");
+        }
+
+        if (!active || product.getStatus() != ProductStatus.ON_SALE) {
+            throw new BusinessException(ErrorCode.PRODUCT_NOT_PURCHASABLE);
+        }
+
+        if (stock < quantity) {
+            throw new BusinessException(ErrorCode.OUT_OF_STOCK);
+        }
+
+        return changeStock(stock - quantity);
     }
 }

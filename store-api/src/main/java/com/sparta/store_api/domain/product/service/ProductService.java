@@ -2,6 +2,8 @@ package com.sparta.store_api.domain.product.service;
 
 import com.sparta.store_api.domain.product.dto.request.ProductCreateRequest;
 import com.sparta.store_api.domain.product.dto.request.ProductSort;
+import com.sparta.store_api.domain.product.dto.request.SkuQuantity;
+import com.sparta.store_api.domain.product.dto.response.SoldItem;
 import com.sparta.store_api.domain.product.dto.response.ProductAdminResponse;
 import com.sparta.store_api.domain.product.dto.response.ProductDetailResponse;
 import com.sparta.store_api.domain.product.dto.response.ProductSummaryResponse;
@@ -18,6 +20,7 @@ import com.sparta.store_api.domain.product.repository.SkuRepository;
 import com.sparta.store_api.global.exception.BusinessException;
 import com.sparta.store_api.global.exception.ErrorCode;
 import com.sparta.store_api.global.response.PageResponse;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -179,6 +182,38 @@ public class ProductService {
             .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_PRODUCT));
         return ProductDetailResponse.from(product);
     }
+
+    /*
+     *  주문 재고 차감 : SKU 잠금 → 구매 가능, 재고 확인 → 차감 → ORDER 이력
+     *  하나라도 실패하면 예외 → 호출한 주문 트랜잭션 전체가 롤백된다.
+     */
+    @Transactional
+    public List<SoldItem> deductStock(Long userId, List<SkuQuantity> items) {
+
+        // 같은 SKU 가 여러 번 오면 수량을 합친다.
+        Map<Long, Integer> quantities = items.stream()
+            .collect(Collectors.toMap(SkuQuantity::skuId, SkuQuantity::quantity, Math::addExact));
+
+        List<Sku> skus = skuRepository.findAllByIdForUpdate(quantities.keySet());
+
+        if (skus.size() != quantities.size()) {
+            throw new BusinessException(ErrorCode.NOT_FOUND_SKU);
+        }
+
+        List<SoldItem> soldItems = new ArrayList<>();
+
+        for (Sku sku : skus) {
+            int quantity = quantities.get(sku.getId());
+            int before = sku.decreaseStock(quantity);
+            historyRepository.save(ProductHistory.stock(
+                sku.getProduct().getId(), sku.getId(), ChangeReason.ORDER, before, sku.getStock(), userId
+            ));
+            soldItems.add(SoldItem.of(sku, quantity));
+        }
+
+        return soldItems;
+    }
+
 
     public void validateExists(Long productId) {
         if (!productRepository.existsById(productId)) {
