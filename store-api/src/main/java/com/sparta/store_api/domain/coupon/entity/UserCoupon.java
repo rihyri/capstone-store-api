@@ -1,5 +1,7 @@
 package com.sparta.store_api.domain.coupon.entity;
 
+import com.sparta.store_api.global.exception.BusinessException;
+import com.sparta.store_api.global.exception.ErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -51,6 +53,23 @@ public class UserCoupon {
         userCoupon.userId = userId;
         userCoupon.issuedAt = issuedAt;
         return userCoupon;
+    }
+
+    public void use(Long orderId, LocalDateTime now) {
+
+        String reason = switch (statusAt(now)) {
+            case AVAILABLE -> null;
+            case NOT_STARTED -> "아직 사용 기간이 아닌 쿠폰입니다.";
+            case USED -> "이미 사용한 쿠폰입니다.";
+            case EXPIRED -> "사용 기한이 지난 쿠폰입니다.";
+        };
+
+        if (reason != null) {
+            throw new BusinessException(ErrorCode.COUPON_NOT_APPLICABLE, reason);
+        }
+
+        this.usedAt = now;
+        this.orderId = orderId;
     }
 
     public UserCouponStatus statusAt(LocalDateTime now) {

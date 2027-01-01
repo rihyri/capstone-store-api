@@ -1,5 +1,6 @@
 package com.sparta.store_api.domain.coupon.service;
 
+import com.sparta.store_api.domain.coupon.dto.request.DiscountItem;
 import com.sparta.store_api.domain.coupon.dto.response.UserCouponResponse;
 import com.sparta.store_api.domain.coupon.entity.Coupon;
 import com.sparta.store_api.domain.coupon.entity.UserCoupon;
@@ -36,6 +37,18 @@ public class UserCouponService {
         UserCoupon userCoupon = userCouponRepository.save(UserCoupon.issue(coupon, userId, now));
 
         return UserCouponResponse.of(userCoupon, now);
+    }
+
+    // 주문에 사용 : 발급 쿠폰 잠금 → 사용 처리 → 할인 금액 계산
+    @Transactional
+    public int use(Long userId, Long userCouponId, Long orderId, List<DiscountItem> items) {
+
+        UserCoupon userCoupon = userCouponRepository.findByIdAndUserIdForUpdate(userCouponId, userId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_COUPON));
+
+        userCoupon.use(orderId, LocalDateTime.now());
+
+        return userCoupon.getCoupon().calculateDiscount(items);
     }
 
     // 내 쿠폰 전체: 만료, 사용 완료도 상태와 함께 보여 준다.

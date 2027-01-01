@@ -1,5 +1,6 @@
 package com.sparta.store_api.domain.coupon.entity;
 
+import com.sparta.store_api.domain.coupon.dto.request.DiscountItem;
 import com.sparta.store_api.global.entity.BaseTimeEntity;
 import com.sparta.store_api.global.exception.BusinessException;
 import com.sparta.store_api.global.exception.ErrorCode;
@@ -12,6 +13,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -174,6 +176,39 @@ public class Coupon extends BaseTimeEntity{
         this.issuedQuantity++;
 
         return (expirationType == ExpirationType.DAYS_FROM_ISSUE) ? issuedAt.plusDays(validDays) : endDate;
+    }
+
+    // 할인 금액 계산 : 최소 주문 금액은 주문 전체 합계로, 할인은 적용 대상 상품 합계로
+    public int calculateDiscount(List<DiscountItem> items) {
+
+        long orderAmount = items.stream().mapToLong(DiscountItem::amount).sum();
+
+        if (orderAmount < minOrderAmount) {
+            throw new BusinessException(ErrorCode.COUPON_NOT_APPLICABLE,
+                "최소 주문 금액 %,d원 이상부터 사용할 수 있습니다.".formatted(minOrderAmount));
+        }
+
+        long targetAmount = items.stream().filter(this::isTarget).mapToLong(DiscountItem::amount).sum();
+
+        if (targetAmount == 0) {
+            throw new BusinessException(ErrorCode.COUPON_NOT_APPLICABLE, "쿠폰 적용 대상 상품이 없습니다.");
+        }
+
+        long discount = switch (type) {
+            case FIXED_AMOUNT ->  discountValue;
+            case PERCENTAGE -> Math.min(targetAmount * discountValue / 100, maxDiscount);
+        };
+
+        // 할인은 대상 상품 금액을 넘지 않는다.
+        return Math.toIntExact(Math.min(discount, targetAmount));
+    }
+
+    private boolean isTarget(DiscountItem item) {
+        return switch (targetType) {
+            case ALL -> true;
+            case CATEGORY -> targetValue.equals(item.category());
+            case PRODUCT -> targetValue.equals(String.valueOf(item.productId()));
+        };
     }
 
     boolean isBeforeStart(LocalDateTime now) {
