@@ -42,7 +42,9 @@ public enum ErrorCode {
     NOT_FOUND_COUPON(HttpStatus.NOT_FOUND, "쿠폰을 찾을 수 없습니다."),
     COUPON_NOT_ISSUABLE(HttpStatus.CONFLICT, "발급이 종료된 쿠폰입니다."),
     COUPON_SOLD_OUT(HttpStatus.CONFLICT, "쿠폰이 모두 소진되었습니다."),
-    ALREADY_ISSUED_COUPON(HttpStatus.CONFLICT, "이미 발급받은 쿠폰입니다.");
+    ALREADY_ISSUED_COUPON(HttpStatus.CONFLICT, "이미 발급받은 쿠폰입니다."),
+    NOT_FOUND_SKU(HttpStatus.NOT_FOUND, "상품 옵션을 찾을 수 없습니다."),
+    PRODUCT_NOT_PURCHASABLE(HttpStatus.CONFLICT, "현재 구매할 수 없는 상품입니다.");
 
     private final HttpStatus status;
     private final String message;
