@@ -12,6 +12,10 @@ public record SoldItem(
     int unitPrice,
     int quantity
 ) {
+    public int amount() {
+        return Math.multiplyExact(unitPrice, quantity);
+    }
+
     public static SoldItem of(Sku sku, int quantity) {
         Product product = sku.getProduct();
         return new SoldItem(

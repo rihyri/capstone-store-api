@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -184,7 +185,7 @@ public class ProductService {
     }
 
     /*
-     *  주문 재고 차감 : SKU 잠금 → 구매 가능, 재고 확인 → 차감 → ORDER 이력
+     *  주문 재고 차감 : SKU 잠금 → 구매 가능, 재고 확인 → 차감 → 판매량 증가 → ORDER 이력
      *  하나라도 실패하면 예외 → 호출한 주문 트랜잭션 전체가 롤백된다.
      */
     @Transactional
@@ -201,19 +202,31 @@ public class ProductService {
         }
 
         List<SoldItem> soldItems = new ArrayList<>();
+        List<ProductHistory> histories = new ArrayList<>();
 
         for (Sku sku : skus) {
             int quantity = quantities.get(sku.getId());
             int before = sku.decreaseStock(quantity);
+            soldItems.add(SoldItem.of(sku, quantity));
             historyRepository.save(ProductHistory.stock(
                 sku.getProduct().getId(), sku.getId(), ChangeReason.ORDER, before, sku.getStock(), userId
             ));
-            soldItems.add(SoldItem.of(sku, quantity));
         }
+
+        // 이력보다 판매량이 먼저 : 이력 INSERT는 FK 때문에 상품 행에 공유 락을 걸어,
+        // 순서가 반대면 같은 상품의 다른 옵션을 동시에 주문할 때 데드락이 난다.
+        increaseSalesCount(soldItems);
+        historyRepository.saveAll(histories);
 
         return soldItems;
     }
 
+    // 상품별로 합쳐 id 순으로 갱신
+    private void increaseSalesCount(List<SoldItem> soldItems) {
+        Map<Long, Integer> quantityByProduct = soldItems.stream()
+            .collect(Collectors.toMap(SoldItem::productId, SoldItem::quantity, Math::addExact, TreeMap::new));
+        quantityByProduct.forEach(productRepository::increaseSalesCount);
+    }
 
     public void validateExists(Long productId) {
         if (!productRepository.existsById(productId)) {
